@@ -19,7 +19,6 @@ jobs:
       pull-requests: write
       statuses: write
       issues: write
-    secrets: inherit
 
   integration:
     needs: lint-unit
