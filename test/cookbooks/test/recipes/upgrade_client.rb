@@ -9,7 +9,12 @@ splunk_installer 'splunkforwarder' do
   url node['test']['upgrade_forwarder_url']
 end
 
-# Then upgrade to current
+# The normal install action deliberately preserves an existing installation.
+splunk_installer 'splunkforwarder' do
+  url node['test']['forwarder_url']
+  action :upgrade
+end
+
 splunk_client 'default' do
   url node['test']['forwarder_url']
   server_list 'localhost:9997'

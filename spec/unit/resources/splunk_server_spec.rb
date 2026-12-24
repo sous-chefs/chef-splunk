@@ -52,6 +52,42 @@ describe 'splunk_server' do
     it { is_expected.to start_splunk_service('splunk').with(optimistic_file_locking: true) }
   end
 
+  context 'when Splunk can read its effective settings at startup' do
+    let(:settings) { "mgmtHostPort = 127.0.0.1:8089\n" }
+    let(:status) { 0 }
+
+    before do
+      allow(File).to receive(:executable?).and_call_original
+      allow(File).to receive(:executable?).with('/opt/splunk/bin/splunk').and_return(true)
+      allow_any_instance_of(Chef::Provider).to receive(:shell_out).and_call_original
+      allow_any_instance_of(Chef::Provider).to receive(:shell_out)
+        .with('/opt/splunk/bin/splunk', 'btool', 'web', 'list', 'settings', user: 'splunk')
+        .and_return(double(exitstatus: status, stdout: settings))
+    end
+
+    recipe do
+      splunk_server 'default' do
+        url 'https://example.org/splunk.deb'
+        splunk_auth 'admin:notarealpassword'
+      end
+    end
+
+    it { is_expected.not_to run_execute('update-splunk-mgmt-port') }
+    it { is_expected.to run_ruby_block('update-splunk-receiver-port') }
+
+    context 'with a different port' do
+      let(:settings) { "mgmtHostPort = localhost:18089\n" }
+
+      it { is_expected.to run_execute('update-splunk-mgmt-port') }
+    end
+
+    context 'with a failed configuration probe' do
+      let(:status) { 1 }
+
+      it { is_expected.to run_execute('update-splunk-mgmt-port') }
+    end
+  end
+
   context 'action :remove' do
     recipe do
       splunk_server 'default' do

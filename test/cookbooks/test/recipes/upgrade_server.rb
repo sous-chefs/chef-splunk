@@ -9,7 +9,12 @@ splunk_installer 'splunk' do
   url node['test']['upgrade_server_url']
 end
 
-# Then upgrade to current
+# The normal install action deliberately preserves an existing installation.
+splunk_installer 'splunk' do
+  url node['test']['server_url']
+  action :upgrade
+end
+
 splunk_server 'default' do
   url node['test']['server_url']
   splunk_auth 'admin:notarealpassword'
