@@ -37,6 +37,7 @@ action :install do
 
   execute 'update-splunk-mgmt-port' do
     command mgmt_port_command
+    not_if { mgmt_port_configured? }
     sensitive true
     environment(
       'SPLUNK_USER' => auth_user,
@@ -71,6 +72,15 @@ action_class do
     cmd = "#{new_resource.install_dir}/bin/splunk #{args}"
     return cmd if new_resource.runas_user == 'root'
     "su - #{new_resource.runas_user} -c '#{cmd}'"
+  end
+
+  def mgmt_port_configured?
+    # Read merged settings locally. The management API can still be starting.
+    binary = ::File.join(new_resource.install_dir, 'bin', 'splunk')
+    return false unless ::File.executable?(binary)
+
+    result = shell_out(binary, 'btool', 'web', 'list', 'settings', user: new_resource.runas_user)
+    result.exitstatus.zero? && result.stdout[/^\s*mgmtHostPort\s*=\s*\S+:(\d+)\s*$/, 1] == new_resource.mgmt_port.to_s
   end
 
   def mgmt_port_command

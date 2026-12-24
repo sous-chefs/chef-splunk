@@ -24,6 +24,10 @@ Installs Splunk Enterprise and configures management and receiver ports.
 | `runas_user`    | String  | `splunk`      | User to run Splunk commands as      |
 | `splunk_auth`   | String  | **Required**  | Authentication string (user:pass)   |
 
+Splunk's local `btool` command checks the effective management port before
+the resource contacts the management API. A matching port needs no update.
+A failed or inconclusive lookup still runs the port configuration command.
+
 ## Examples
 
 ### Install Splunk Enterprise
