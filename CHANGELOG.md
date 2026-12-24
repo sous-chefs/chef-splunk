@@ -2,6 +2,13 @@
 
 This file is used to list changes made in each version of the splunk cookbook.
 
+## [10.0.1](https://github.com/sous-chefs/chef-splunk/compare/v10.0.0...v10.0.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* avoid redundant Splunk management updates and test real upgrades ([#384](https://github.com/sous-chefs/chef-splunk/issues/384)) ([1e57f6c](https://github.com/sous-chefs/chef-splunk/commit/1e57f6c16e5ba6a4b26a7cd0b6698d8ec272bab9))
+
 ## [10.0.0](https://github.com/sous-chefs/chef-splunk/compare/chef-splunk-v9.2.28...chef-splunk-v10.0.0) (2026-05-20)
 
 
