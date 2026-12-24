@@ -76,9 +76,11 @@ control 'Splunk admin password validation' do
   desc 'validate that the splunk admin password has been properly set'
   only_if { os.linux? }
 
-  describe file("#{SPLUNK_HOME}/etc/system/local/user-seed.conf") do
-    it { should exist }
-    its('content') { should match(/USERNAME = admin/) }
+  # Splunk consumes user-seed.conf on first start. Check the resulting
+  # account database without printing its contents, then verify admin login.
+  describe file("#{SPLUNK_HOME}/etc/passwd") do
+    it { should be_file }
+    its('size') { should be > 0 }
   end
 
   # Splunk emits certificate warnings to stderr on successful CLI login in
